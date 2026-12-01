@@ -14874,3 +14874,23 @@ fn parse_create_function_transform() {
         );
     }
 }
+
+#[test]
+fn parse_operator_trailing_sign() {
+    match pg().expr_parses_to("-+1.5", "- +1.5") {
+        Expr::UnaryOp {
+            op: UnaryOperator::Minus,
+            expr,
+        } => assert!(matches!(
+            *expr,
+            Expr::UnaryOp {
+                op: UnaryOperator::Plus,
+                ..
+            }
+        )),
+        e => panic!("unexpected {e:?}"),
+    }
+    pg().expr_parses_to("1>-2", "1 > -2");
+    pg().expr_parses_to("a>=+b", "a >= +b");
+    pg().expr_parses_to("a<>-b", "a <> -b");
+}
